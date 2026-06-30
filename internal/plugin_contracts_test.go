@@ -31,6 +31,7 @@ func TestMediaTransformContractAdvertisesFFmpegExecutor(t *testing.T) {
 	}
 	for _, want := range []string{
 		"transform",
+		"batch_transform",
 		"restream_push",
 		"add_destination",
 		"remove_destination",

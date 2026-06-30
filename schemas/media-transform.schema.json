@@ -3,7 +3,6 @@
   "$id": "schema://steps/workflow-plugin-media/media-transform/v1",
   "type": "object",
   "required": [
-    "input",
     "output"
   ],
   "additionalProperties": false,
@@ -13,6 +12,24 @@
     },
     "output": {
       "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1"
+      }
+    },
+    "artifact_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "content_inputs": {
+      "type": "array"
+    },
+    "stream_inputs": {
+      "type": "array"
     },
     "transform": {
       "type": "object",

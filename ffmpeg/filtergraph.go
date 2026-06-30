@@ -48,6 +48,12 @@ func BuildFiltergraph(spec core.MediaTransformSpec) (string, error) {
 		}
 		filters = append(filters, scale)
 	}
+	if spec.Transpose != "" {
+		filters = append(filters, "transpose="+spec.Transpose)
+	}
+	if spec.RotateDegrees > 0 {
+		filters = append(filters, fmt.Sprintf("rotate=%d*PI/180", spec.RotateDegrees))
+	}
 	if spec.FPS > 0 {
 		filters = append(filters, "fps="+strconv.Itoa(spec.FPS))
 	}

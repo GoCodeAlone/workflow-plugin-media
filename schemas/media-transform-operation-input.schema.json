@@ -10,8 +10,187 @@
     "output": {
       "type": "string"
     },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#"
+      }
+    },
+    "artifact_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^artifact://"
+      }
+    },
+    "content_inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "ref",
+          "target_path"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string",
+            "pattern": "^(content|s3|gs|spaces)://"
+          },
+          "target_path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-fA-F]{64}$"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "provider_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stream_inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "handle"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "url",
+              "protocol",
+              "auth_token_ref",
+              "codecs",
+              "expires_at"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "protocol": {
+                "type": "string",
+                "enum": [
+                  "rtmp",
+                  "rtmps",
+                  "srt",
+                  "hls",
+                  "dash",
+                  "webrtc"
+                ]
+              },
+              "auth_token_ref": {
+                "type": "string",
+                "pattern": "^secret://"
+              },
+              "codecs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "provider_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "transform": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scale": {
+          "type": "string"
+        },
+        "crop": {
+          "type": "string"
+        },
+        "pan": {
+          "type": "string"
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "codec": {
+          "type": "string"
+        },
+        "container": {
+          "type": "string"
+        },
+        "bitrate_kbps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transpose": {
+          "type": "string",
+          "enum": [
+            "clock",
+            "cclock",
+            "clock_flip",
+            "cclock_flip"
+          ]
+        },
+        "rotate_degrees": {
+          "type": "integer",
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "renditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "scale"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "scale": {
+                "type": "string"
+              },
+              "bitrate_kbps": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
     },
     "destination": {
       "type": "object"

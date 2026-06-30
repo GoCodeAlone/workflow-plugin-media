@@ -36,7 +36,7 @@ func Contract() map[string]interface{} {
 		"required_inputs": map[string]interface{}{
 			"input": map[string]interface{}{
 				"type":        "string",
-				"description": "Input media artifact or path",
+				"description": "Input media artifact, path, materialized content path, or stream URL",
 			},
 			"output": map[string]interface{}{
 				"type":        "string",
@@ -47,6 +47,14 @@ func Contract() map[string]interface{} {
 			"artifact": map[string]interface{}{
 				"type":        "string",
 				"description": "Transcoded media artifact",
+			},
+			"content_inputs": map[string]interface{}{
+				"type":        "array",
+				"description": "Validated plugin-owned content input metadata",
+			},
+			"stream_inputs": map[string]interface{}{
+				"type":        "array",
+				"description": "Validated stream handle metadata",
 			},
 		},
 	}

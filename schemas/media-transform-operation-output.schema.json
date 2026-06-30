@@ -7,8 +7,35 @@
     "artifact": {
       "type": "string"
     },
+    "artifact_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "content_inputs": {
+      "type": "array"
+    },
     "destination_id": {
       "type": "string"
+    },
+    "filter_vf": {
+      "type": "string"
+    },
+    "image_ref": {
+      "type": "string"
+    },
+    "input_path": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array"
+    },
+    "count": {
+      "type": "integer"
+    },
+    "stream_inputs": {
+      "type": "array"
     },
     "status": {
       "type": "string"
