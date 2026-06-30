@@ -1,0 +1,100 @@
+{
+  "version": "media-provider-contracts.v1",
+  "providers": [
+    {
+      "protocol_version": "compute.v1alpha1",
+      "id": "workflow-plugin-media.media-transform.v1",
+      "plugin_id": "workflow-plugin-media",
+      "provider_id": "media-transform",
+      "contract_id": "workflow-plugin-media.media-transform.v1",
+      "version": "v0.1.0",
+      "display_name": "ffmpeg media-transform provider",
+      "config_schema_ref": "schema://providers/workflow-plugin-media/media-transform/config/v1",
+      "config_schema_digest": "sha256:bfb0d9defe0e57bc5d7cb247340f2e0a2681bc40b16a5ce4d145004de01c839c",
+      "operating_modes": [
+        "batch"
+      ],
+      "workload_kinds": [
+        "media-transform"
+      ],
+      "executor_providers": [
+        "ffmpeg-execution"
+      ],
+      "execution_security_tiers": [
+        "hardened-container"
+      ],
+      "proof_tiers": [
+        "artifact-hash"
+      ],
+      "network_modes": [
+        "direct",
+        "offline"
+      ],
+      "operations": [
+        {
+          "id": "transform",
+          "input_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1",
+          "input_schema_digest": "sha256:4eb855da70e88d63321bdc0aa168dc9b02b2673ce2f0d23d7303b5db2841b92d",
+          "output_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-output/v1",
+          "output_schema_digest": "sha256:aae8dd3b75af9418100ba6e69ca0d894a59fb69f9bec89a5c175f308a6ee0d3e"
+        },
+        {
+          "id": "restream_push",
+          "input_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1",
+          "input_schema_digest": "sha256:4eb855da70e88d63321bdc0aa168dc9b02b2673ce2f0d23d7303b5db2841b92d",
+          "output_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-output/v1",
+          "output_schema_digest": "sha256:aae8dd3b75af9418100ba6e69ca0d894a59fb69f9bec89a5c175f308a6ee0d3e"
+        },
+        {
+          "id": "add_destination",
+          "input_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1",
+          "input_schema_digest": "sha256:4eb855da70e88d63321bdc0aa168dc9b02b2673ce2f0d23d7303b5db2841b92d",
+          "output_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-output/v1",
+          "output_schema_digest": "sha256:aae8dd3b75af9418100ba6e69ca0d894a59fb69f9bec89a5c175f308a6ee0d3e"
+        },
+        {
+          "id": "remove_destination",
+          "input_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1",
+          "input_schema_digest": "sha256:4eb855da70e88d63321bdc0aa168dc9b02b2673ce2f0d23d7303b5db2841b92d",
+          "output_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-output/v1",
+          "output_schema_digest": "sha256:aae8dd3b75af9418100ba6e69ca0d894a59fb69f9bec89a5c175f308a6ee0d3e"
+        }
+      ],
+      "runtime_contract": {
+        "profiles": [
+          {
+            "id": "ffmpeg-execution-hardened-container-artifact-hash-runtime",
+            "runtime_profile": "sandboxed-oci-v1",
+            "executor_provider": "ffmpeg-execution",
+            "execution_security_tier": "hardened-container",
+            "proof_tier": "artifact-hash",
+            "allowed_runtime_tools": [
+              "podman",
+              "docker",
+              "nerdctl"
+            ],
+            "image_digest_required": true,
+            "rootfs_digest_required": true,
+            "allowed_mount_refs": [
+              "workspace"
+            ],
+            "writable_paths": [
+              "/tmp"
+            ],
+            "writable_rootfs": "forbidden",
+            "privileged": "forbidden",
+            "host_namespaces": "forbidden",
+            "host_socket": "forbidden",
+            "seccomp_disable": "forbidden",
+            "no_new_privileges_disable": "forbidden",
+            "conformance_profiles": [
+              "sandboxed-oci-v1",
+              "ffmpeg-transform-v1"
+            ],
+            "host_workspace_supported": true
+          }
+        ]
+      }
+    }
+  ]
+}

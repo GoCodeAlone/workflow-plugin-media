@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema://steps/workflow-plugin-media/media-transform/v1",
+  "type": "object",
+  "required": [
+    "input",
+    "output"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "input": {
+      "type": "string"
+    },
+    "output": {
+      "type": "string"
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "restream": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

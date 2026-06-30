@@ -1,0 +1,15 @@
+services:
+  media-engine:
+    image: jrottenberg/ffmpeg:6.1-alpine@sha256:4641478865a2387bb1d180dd9263e7226dab887c0789e02fa077fe919ef543df
+    platform: linux/amd64
+    entrypoint: []
+    command:
+      - /bin/sh
+      - -c
+      - |
+        ffmpeg -version >/tmp/ffmpeg-version
+        while true; do
+          printf 'HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 3\r\n\r\nok\n' | nc -l -p 8080
+        done
+    ports:
+      - "18085:8080"
