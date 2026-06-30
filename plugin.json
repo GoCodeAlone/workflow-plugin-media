@@ -22,13 +22,14 @@
   "dependencies": [
     {
       "name": "workflow-plugin-compute-core",
-      "constraint": ">=0.8.1"
+      "constraint": ">=0.8.3"
     }
   ],
   "capabilities": {
     "configProvider": false,
     "moduleTypes": [],
     "stepTypes": [
+      "media.batch_transform",
       "media.transform"
     ],
     "triggerTypes": []

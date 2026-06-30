@@ -29,7 +29,7 @@ func (p *MediaProvider) Manifest() sdk.PluginManifest {
 
 // StepTypes implements sdk.StepProvider.
 func (p *MediaProvider) StepTypes() []string {
-	return []string{"media.transform"}
+	return []string{"media.transform", "media.batch_transform"}
 }
 
 // CreateStep implements sdk.StepProvider.
@@ -37,6 +37,8 @@ func (p *MediaProvider) CreateStep(typeName, name string, config map[string]any)
 	switch typeName {
 	case "media.transform":
 		return &MediaTransformStep{config: config}, nil
+	case "media.batch_transform":
+		return &MediaBatchTransformStep{config: config}, nil
 	}
 	return nil, fmt.Errorf("unknown step type: %s", typeName)
 }

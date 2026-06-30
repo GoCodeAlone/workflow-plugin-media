@@ -8,9 +8,9 @@ const (
 	mediaConfigSchemaRef          = "schema://providers/workflow-plugin-media/media-transform/config/v1"
 	mediaConfigSchemaDigest       = "sha256:bfb0d9defe0e57bc5d7cb247340f2e0a2681bc40b16a5ce4d145004de01c839c"
 	mediaOperationInputSchemaRef  = "schema://providers/workflow-plugin-media/media-transform/operation-input/v1"
-	mediaOperationInputDigest     = "sha256:4eb855da70e88d63321bdc0aa168dc9b02b2673ce2f0d23d7303b5db2841b92d"
+	mediaOperationInputDigest     = "sha256:355d2ced82a13a9a04f16a7036f9bbccfbaf1c6d440fda07ae0ac5d3350f5b71"
 	mediaOperationOutputSchemaRef = "schema://providers/workflow-plugin-media/media-transform/operation-output/v1"
-	mediaOperationOutputDigest    = "sha256:aae8dd3b75af9418100ba6e69ca0d894a59fb69f9bec89a5c175f308a6ee0d3e"
+	mediaOperationOutputDigest    = "sha256:65de610e3be461d67ed127f23034f98b5e284ca34db874949281daaba81a3487"
 
 	mediaExecutorProvider   = "ffmpeg-execution"
 	mediaConformanceProfile = "ffmpeg-transform-v1"
@@ -60,6 +60,7 @@ func MediaTransformContract() core.ProviderContract {
 		},
 		Operations: providerOperations(
 			"transform",
+			"batch_transform",
 			"restream_push",
 			"add_destination",
 			"remove_destination",

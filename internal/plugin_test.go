@@ -47,13 +47,16 @@ func TestPluginManifestAdvertisesMediaScaffold(t *testing.T) {
 	if !slices.Contains(manifest.Capabilities.StepTypes, "media.transform") {
 		t.Fatalf("stepTypes missing media.transform: %#v", manifest.Capabilities.StepTypes)
 	}
+	if !slices.Contains(manifest.Capabilities.StepTypes, "media.batch_transform") {
+		t.Fatalf("stepTypes missing media.batch_transform: %#v", manifest.Capabilities.StepTypes)
+	}
 	if !slices.ContainsFunc(manifest.Dependencies, func(dep struct {
 		Name       string `json:"name"`
 		Constraint string `json:"constraint"`
 	}) bool {
-		return dep.Name == "workflow-plugin-compute-core" && dep.Constraint == ">=0.8.1"
+		return dep.Name == "workflow-plugin-compute-core" && dep.Constraint == ">=0.8.3"
 	}) {
-		t.Fatalf("dependencies missing workflow-plugin-compute-core >=0.8.1: %#v", manifest.Dependencies)
+		t.Fatalf("dependencies missing workflow-plugin-compute-core >=0.8.3: %#v", manifest.Dependencies)
 	}
 	if core.WorkloadMediaTransform != "media-transform" {
 		t.Fatalf("compute-core media-transform workload kind not available")
@@ -66,5 +69,8 @@ func TestRuntimeStepTypesMatchManifest(t *testing.T) {
 	plugin := NewMediaProvider()
 	if !slices.Contains(plugin.StepTypes(), "media.transform") {
 		t.Fatalf("runtime step types missing media.transform: %#v", plugin.StepTypes())
+	}
+	if !slices.Contains(plugin.StepTypes(), "media.batch_transform") {
+		t.Fatalf("runtime step types missing media.batch_transform: %#v", plugin.StepTypes())
 	}
 }

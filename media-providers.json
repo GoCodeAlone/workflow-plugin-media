@@ -34,30 +34,37 @@
         {
           "id": "transform",
           "input_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1",
-          "input_schema_digest": "sha256:4eb855da70e88d63321bdc0aa168dc9b02b2673ce2f0d23d7303b5db2841b92d",
+          "input_schema_digest": "sha256:355d2ced82a13a9a04f16a7036f9bbccfbaf1c6d440fda07ae0ac5d3350f5b71",
           "output_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-output/v1",
-          "output_schema_digest": "sha256:aae8dd3b75af9418100ba6e69ca0d894a59fb69f9bec89a5c175f308a6ee0d3e"
+          "output_schema_digest": "sha256:65de610e3be461d67ed127f23034f98b5e284ca34db874949281daaba81a3487"
+        },
+        {
+          "id": "batch_transform",
+          "input_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1",
+          "input_schema_digest": "sha256:355d2ced82a13a9a04f16a7036f9bbccfbaf1c6d440fda07ae0ac5d3350f5b71",
+          "output_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-output/v1",
+          "output_schema_digest": "sha256:65de610e3be461d67ed127f23034f98b5e284ca34db874949281daaba81a3487"
         },
         {
           "id": "restream_push",
           "input_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1",
-          "input_schema_digest": "sha256:4eb855da70e88d63321bdc0aa168dc9b02b2673ce2f0d23d7303b5db2841b92d",
+          "input_schema_digest": "sha256:355d2ced82a13a9a04f16a7036f9bbccfbaf1c6d440fda07ae0ac5d3350f5b71",
           "output_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-output/v1",
-          "output_schema_digest": "sha256:aae8dd3b75af9418100ba6e69ca0d894a59fb69f9bec89a5c175f308a6ee0d3e"
+          "output_schema_digest": "sha256:65de610e3be461d67ed127f23034f98b5e284ca34db874949281daaba81a3487"
         },
         {
           "id": "add_destination",
           "input_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1",
-          "input_schema_digest": "sha256:4eb855da70e88d63321bdc0aa168dc9b02b2673ce2f0d23d7303b5db2841b92d",
+          "input_schema_digest": "sha256:355d2ced82a13a9a04f16a7036f9bbccfbaf1c6d440fda07ae0ac5d3350f5b71",
           "output_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-output/v1",
-          "output_schema_digest": "sha256:aae8dd3b75af9418100ba6e69ca0d894a59fb69f9bec89a5c175f308a6ee0d3e"
+          "output_schema_digest": "sha256:65de610e3be461d67ed127f23034f98b5e284ca34db874949281daaba81a3487"
         },
         {
           "id": "remove_destination",
           "input_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-input/v1",
-          "input_schema_digest": "sha256:4eb855da70e88d63321bdc0aa168dc9b02b2673ce2f0d23d7303b5db2841b92d",
+          "input_schema_digest": "sha256:355d2ced82a13a9a04f16a7036f9bbccfbaf1c6d440fda07ae0ac5d3350f5b71",
           "output_schema_ref": "schema://providers/workflow-plugin-media/media-transform/operation-output/v1",
-          "output_schema_digest": "sha256:aae8dd3b75af9418100ba6e69ca0d894a59fb69f9bec89a5c175f308a6ee0d3e"
+          "output_schema_digest": "sha256:65de610e3be461d67ed127f23034f98b5e284ca34db874949281daaba81a3487"
         }
       ],
       "runtime_contract": {

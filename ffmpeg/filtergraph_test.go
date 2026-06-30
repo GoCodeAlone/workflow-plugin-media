@@ -26,6 +26,32 @@ func TestBuildFiltergraphCombinesCropScaleAndFPS(t *testing.T) {
 	}
 }
 
+func TestBuildFiltergraphCombinesTransposeRotateAndFPS(t *testing.T) {
+	t.Parallel()
+
+	graph, err := BuildFiltergraph(core.MediaTransformSpec{
+		Scale:         "640x360",
+		Transpose:     "clock",
+		RotateDegrees: 90,
+		FPS:           24,
+	})
+	if err != nil {
+		t.Fatalf("BuildFiltergraph: %v", err)
+	}
+	if graph != "scale=640:360,transpose=clock,rotate=90*PI/180,fps=24" {
+		t.Fatalf("filtergraph = %q", graph)
+	}
+}
+
+func TestBuildFiltergraphRejectsInvalidRotate(t *testing.T) {
+	t.Parallel()
+
+	_, err := BuildFiltergraph(core.MediaTransformSpec{RotateDegrees: 45})
+	if err == nil || !strings.Contains(err.Error(), "rotate_degrees") {
+		t.Fatalf("expected rotate_degrees rejection, got %v", err)
+	}
+}
+
 func TestBuildFiltergraphRejectsConflictingOps(t *testing.T) {
 	t.Parallel()
 

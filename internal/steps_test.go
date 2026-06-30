@@ -3,6 +3,7 @@ package internal
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -41,6 +42,192 @@ func TestMediaTransformStepTranscodesFixtureClip(t *testing.T) {
 	}
 	if probe.FPS != "15/1" {
 		t.Fatalf("fps = %q, want 15/1", probe.FPS)
+	}
+}
+
+func TestMediaTransformStepUsesMaterializedContentInput(t *testing.T) {
+	tmp := t.TempDir()
+	t.Chdir(tmp)
+	input := filepath.Join("inputs", "source.mp4")
+	output := filepath.Join("inputs", "content.mp4")
+	if err := os.MkdirAll(filepath.Dir(input), 0o755); err != nil {
+		t.Fatalf("mkdir input dir: %v", err)
+	}
+	makeFixtureClip(t, input)
+
+	step := &MediaTransformStep{config: map[string]any{
+		"output": output,
+		"content_inputs": []map[string]any{{
+			"name":         "source",
+			"ref":          "s3://media-bucket/source.mp4",
+			"target_path":  input,
+			"content_type": "video/mp4",
+			"provider_id":  "workflow-plugin-aws",
+		}},
+		"artifact_refs": []any{"artifact://pool/tasks/task-1/source.mp4"},
+	}}
+
+	result, err := step.Execute(context.Background(), nil, nil, nil, nil, nil)
+	if err != nil {
+		t.Fatalf("Execute media.transform: %v", err)
+	}
+	if result.Output["input_path"] != input {
+		t.Fatalf("input_path = %#v, want %q", result.Output["input_path"], input)
+	}
+	if result.Output["artifact_refs"] == nil {
+		t.Fatalf("artifact refs missing from output: %#v", result.Output)
+	}
+}
+
+func TestParseTransformRequestUsesStreamInputURLWithoutTokenValue(t *testing.T) {
+	req, err := parseTransformRequest(map[string]any{
+		"output": "out.mp4",
+		"stream_inputs": []map[string]any{{
+			"name": "live",
+			"handle": map[string]any{
+				"url":            "rtmp://stream.example/live/session-1",
+				"protocol":       "rtmp",
+				"auth_token_ref": "secret://stream/session-1/read-token",
+				"codecs":         []any{"h264", "aac"},
+				"expires_at":     "2026-06-30T08:00:00Z",
+			},
+			"provider_id": "workflow-plugin-stream",
+		}},
+	})
+	if err != nil {
+		t.Fatalf("parseTransformRequest: %v", err)
+	}
+	if req.Input != "rtmp://stream.example/live/session-1" {
+		t.Fatalf("input = %q", req.Input)
+	}
+	if strings.Contains(req.Input, "secret://") || strings.Contains(req.Input, "read-token") {
+		t.Fatalf("stream input leaked token ref into ffmpeg URL: %q", req.Input)
+	}
+}
+
+func TestParseTransformRequestRejectsInvalidHandoffRefs(t *testing.T) {
+	for name, config := range map[string]map[string]any{
+		"artifact ref": {
+			"input":         "in.mp4",
+			"output":        "out.mp4",
+			"artifact_refs": []any{"https://example.invalid/out.mp4"},
+		},
+		"content input": {
+			"output": "out.mp4",
+			"content_inputs": []map[string]any{{
+				"name":        "source",
+				"ref":         "s3://user:pass@media-bucket/source.mp4",
+				"target_path": "inputs/source.mp4",
+			}},
+		},
+		"stream input": {
+			"output": "out.mp4",
+			"stream_inputs": []map[string]any{{
+				"name": "live",
+				"handle": map[string]any{
+					"url":            "rtmp://stream.example/live/session-1",
+					"protocol":       "rtmp",
+					"auth_token_ref": "raw-token",
+					"codecs":         []any{"h264"},
+					"expires_at":     "2026-06-30T08:00:00Z",
+				},
+			}},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := parseTransformRequest(config); err == nil {
+				t.Fatalf("expected invalid %s", name)
+			}
+		})
+	}
+}
+
+func TestMediaBatchTransformStepRunsItemsSequentially(t *testing.T) {
+	tmp := t.TempDir()
+	input := filepath.Join(tmp, "input.mp4")
+	out1 := filepath.Join(tmp, "out1.mp4")
+	out2 := filepath.Join(tmp, "out2.mp4")
+	makeFixtureClip(t, input)
+
+	step := &MediaBatchTransformStep{config: map[string]any{
+		"items": []map[string]any{
+			{"input": input, "output": out1, "transform": map[string]any{"fps": float64(15)}},
+			{"input": input, "output": out2, "transform": map[string]any{"scale": "320x180"}},
+		},
+	}}
+
+	result, err := step.Execute(context.Background(), nil, nil, nil, nil, nil)
+	if err != nil {
+		t.Fatalf("Execute media.batch_transform: %v", err)
+	}
+	if result.Output["count"] != 2 {
+		t.Fatalf("count = %#v", result.Output["count"])
+	}
+	items, ok := result.Output["items"].([]map[string]any)
+	if !ok || len(items) != 2 {
+		t.Fatalf("items = %#v", result.Output["items"])
+	}
+	if items[0]["artifact"] != out1 || items[1]["artifact"] != out2 {
+		t.Fatalf("item artifacts = %#v", items)
+	}
+}
+
+func TestMediaBatchTransformStepStopsOnFirstFailureWithPriorOutputs(t *testing.T) {
+	tmp := t.TempDir()
+	input := filepath.Join(tmp, "input.mp4")
+	out1 := filepath.Join(tmp, "out1.mp4")
+	makeFixtureClip(t, input)
+
+	step := &MediaBatchTransformStep{config: map[string]any{
+		"items": []map[string]any{
+			{"input": input, "output": out1},
+			{"input": input},
+		},
+	}}
+
+	_, err := step.Execute(context.Background(), nil, nil, nil, nil, nil)
+	var batchErr BatchTransformError
+	if !errors.As(err, &batchErr) {
+		t.Fatalf("expected BatchTransformError, got %T %v", err, err)
+	}
+	if batchErr.Index != 1 || len(batchErr.Outputs) != 1 {
+		t.Fatalf("batch error = %+v", batchErr)
+	}
+}
+
+func TestMediaTransformStepConvertsAudioFixture(t *testing.T) {
+	tmp := t.TempDir()
+	input := filepath.Join(tmp, "input.wav")
+	output := filepath.Join(tmp, "output.mp3")
+	makeFixtureAudio(t, input)
+
+	step := &MediaTransformStep{config: map[string]any{
+		"input":  input,
+		"output": output,
+	}}
+	if _, err := step.Execute(context.Background(), nil, nil, nil, nil, nil); err != nil {
+		t.Fatalf("Execute audio media.transform: %v", err)
+	}
+	if info, err := os.Stat(output); err != nil || info.Size() == 0 {
+		t.Fatalf("audio output missing or empty: info=%v err=%v", info, err)
+	}
+}
+
+func TestMediaTransformStepConvertsImageFixture(t *testing.T) {
+	tmp := t.TempDir()
+	input := filepath.Join(tmp, "input.png")
+	output := filepath.Join(tmp, "output.jpg")
+	makeFixtureImage(t, input)
+
+	step := &MediaTransformStep{config: map[string]any{
+		"input":  input,
+		"output": output,
+	}}
+	if _, err := step.Execute(context.Background(), nil, nil, nil, nil, nil); err != nil {
+		t.Fatalf("Execute image media.transform: %v", err)
+	}
+	if info, err := os.Stat(output); err != nil || info.Size() == 0 {
+		t.Fatalf("image output missing or empty: info=%v err=%v", info, err)
 	}
 }
 
@@ -131,6 +318,29 @@ func makeFixtureClip(t *testing.T, output string) {
 		"-i", "testsrc=size=640x360:rate=30",
 		"-t", "1",
 		"-pix_fmt", "yuv420p",
+		output,
+	}
+	runFFmpegTool(t, "ffmpeg", args, filepath.Dir(output))
+}
+
+func makeFixtureAudio(t *testing.T, output string) {
+	t.Helper()
+	args := []string{
+		"-y",
+		"-f", "lavfi",
+		"-i", "sine=frequency=1000:duration=1",
+		output,
+	}
+	runFFmpegTool(t, "ffmpeg", args, filepath.Dir(output))
+}
+
+func makeFixtureImage(t *testing.T, output string) {
+	t.Helper()
+	args := []string{
+		"-y",
+		"-f", "lavfi",
+		"-i", "color=c=blue:s=64x64:d=1",
+		"-frames:v", "1",
 		output,
 	}
 	runFFmpegTool(t, "ffmpeg", args, filepath.Dir(output))
