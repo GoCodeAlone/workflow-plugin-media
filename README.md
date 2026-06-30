@@ -23,7 +23,7 @@ make install-local
 
 ## Step Types
 
-- `step.media_example` — Example step
+- `media.transform` — ffmpeg-backed media transform, ABR, and restream operation
 
 ## Module
 

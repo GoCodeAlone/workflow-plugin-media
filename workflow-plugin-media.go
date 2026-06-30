@@ -36,13 +36,17 @@ func Contract() map[string]interface{} {
 		"required_inputs": map[string]interface{}{
 			"input": map[string]interface{}{
 				"type":        "string",
-				"description": "Example input field",
+				"description": "Input media artifact or path",
+			},
+			"output": map[string]interface{}{
+				"type":        "string",
+				"description": "Output media artifact or path",
 			},
 		},
 		"outputs": map[string]interface{}{
-			"output": map[string]interface{}{
+			"artifact": map[string]interface{}{
 				"type":        "string",
-				"description": "Example output field",
+				"description": "Transcoded media artifact",
 			},
 		},
 	}
