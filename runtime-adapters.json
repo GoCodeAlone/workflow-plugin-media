@@ -1,0 +1,38 @@
+{
+  "version": "1",
+  "protocol_version": "compute.v1alpha1",
+  "adapters": [
+    {
+      "protocol_version": "compute.v1alpha1",
+      "adapter_id": "ffmpeg-execution",
+      "descriptor": {
+        "name": "ffmpeg-execution",
+        "version": "v0.1.0",
+        "execution_security_tier": "hardened-container",
+        "proof_tier": "artifact-hash",
+        "image_digest": "sha256:4641478865a2387bb1d180dd9263e7226dab887c0789e02fa077fe919ef543df",
+        "rootfs_digest": "sha256:4329259d71cb43a27d3fe27304c15e8c9ebe66b94d2bf85b2d39613203c12cd5"
+      },
+      "kinds": [
+        "execution"
+      ],
+      "workload_kinds": [
+        "media-transform"
+      ],
+      "runtime_profiles": [
+        "sandboxed-oci-v1"
+      ],
+      "workspace_policy": "required",
+      "conformance_profiles": [
+        "ffmpeg-transform-v1"
+      ]
+    }
+  ],
+  "host_owned_responsibilities": [
+    "task-admission",
+    "authorization",
+    "credential-resolution",
+    "proof-verification",
+    "worker-binding"
+  ]
+}

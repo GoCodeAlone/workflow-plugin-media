@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema://providers/workflow-plugin-media/media-transform/config/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "default_container": {
+      "type": "string"
+    },
+    "default_codec": {
+      "type": "string"
+    }
+  }
+}
